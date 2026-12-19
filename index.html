@@ -39,7 +39,7 @@ button.s{background:#3a4478;box-shadow:0 4px 0 #1c2248,0 0 0 2px #000}
 #pick{display:none;flex-direction:column;gap:6px;max-height:32%;overflow:auto}
 #pick label{display:flex;flex-direction:column;gap:3px;font-size:8px;color:#ffe14a}
 #pick select{background:#05060f;color:#fff;border:3px solid #fff;border-radius:0;padding:6px;font:13px system-ui,sans-serif;max-width:100%}
-#ft2{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font-size:7px;color:#4a4f6e;pointer-events:none;z-index:1}
+#ft2{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font-size:7px;color:#fff;pointer-events:none;z-index:1}
 #end .ftx{font-size:7px;color:#7a809c;margin-top:12px}
 #ed .row{display:flex;gap:8px;flex-wrap:wrap}
 #ed,#ed .t,#ed .h,#msg,#pick label{text-align:center}
@@ -128,7 +128,7 @@ $('cnt').textContent='0/'+L.length;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const done=[];
 
-const BODY={p:'#ffffff',c:'#ffd24a',r:'#4ade80'};
+const BODY={p:'#ffffff',c:'#ff3b3b',r:'#4ade80'};
 const KIND={p:'plane',c:'car',r:'train'};
 const cw=g=>{const h=g.length,w=g[0].length;return Array.from({length:w},(_,i)=>Array.from({length:h},(_,j)=>g[h-1-j][i]).join(''))};
 const mir=g=>g.map(r=>[...r].reverse().join(''));
