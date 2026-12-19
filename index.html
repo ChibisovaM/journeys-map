@@ -1,22 +1,24 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://server.arcgisonline.com"><link rel="preconnect" href="https://gibs.earthdata.nasa.gov"><link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://esm.sh"><link rel="preconnect" href="https://flagcdn.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap&subset=cyrillic"><title>Мой 2027 в поездках</title>
+<link rel="preconnect" href="https://server.arcgisonline.com"><link rel="preconnect" href="https://gibs.earthdata.nasa.gov"><link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://esm.sh"><link rel="preconnect" href="https://flagcdn.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap&subset=cyrillic"><title>Карта твоего 2026</title>
 <style>
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:'Press Start 2P',ui-monospace,monospace;overflow:hidden;image-rendering:pixelated}
 body{display:flex;align-items:center;justify-content:center}
 #app{position:relative;width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9));background:#05060f;overflow:hidden}
 #g{position:absolute;inset:0}#g canvas{image-rendering:pixelated}
 .panel{position:absolute;background:#0b0f24;border:4px solid #fff;border-radius:0;padding:10px 12px;box-shadow:4px 4px 0 #000,inset 0 0 0 2px #2a3050}
-#top{top:12px;left:12px;right:12px;text-align:center}
+#top{top:32px;left:12px;right:12px;text-align:center}
 #km{font-size:clamp(22px,8vw,36px);color:#ffe14a;text-shadow:3px 3px 0 #ff3b5c}
 #leg{font-size:9px;line-height:1.5;margin-top:8px;min-height:14px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 #leg img,.ic{height:16px;image-rendering:pixelated}
 #ld{font-size:10px;color:#8fe3ff;margin-top:8px;min-height:12px}
-.fin #ctl,.fin #top{display:none}
-#ctl{bottom:26px;left:12px;right:12px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fin #ctl,.fin #top,.fin #ft2{display:none}
+#ctl{bottom:calc(34px + env(safe-area-inset-bottom,0px));left:12px;right:12px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.r1,.r2{display:flex;gap:8px;align-items:center}.r2{justify-content:center}
+#play{min-width:104px}
 button{font-family:inherit;font-size:9px;background:#ff3b5c;border:0;color:#fff;border-radius:0;padding:8px 10px;cursor:pointer;box-shadow:0 4px 0 #8a1a38,0 0 0 2px #000;text-transform:uppercase}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a1a38,0 0 0 2px #000}
 button.s{background:#3a4478;box-shadow:0 4px 0 #1c2248,0 0 0 2px #000}
-#bar{flex:1;min-width:70px;height:12px;background:#1c2248;border:2px solid #fff;border-radius:0;overflow:hidden}
+#bar{flex:1;min-width:56px;height:12px;background:#1c2248;border:2px solid #fff;border-radius:0;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#ffe14a 0 6px,#ff9a2a 6px 8px)}
 #cnt{font-size:8px}
 #end{left:12px;right:12px;bottom:36px;display:none;text-align:center;z-index:5;padding:14px 12px}
@@ -37,18 +39,28 @@ button.s{background:#3a4478;box-shadow:0 4px 0 #1c2248,0 0 0 2px #000}
 #pick{display:none;flex-direction:column;gap:6px;max-height:32%;overflow:auto}
 #pick label{display:flex;flex-direction:column;gap:3px;font-size:8px;color:#ffe14a}
 #pick select{background:#05060f;color:#fff;border:3px solid #fff;border-radius:0;padding:6px;font:13px system-ui,sans-serif;max-width:100%}
-#ft2{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:7px;color:#7a809c;pointer-events:none;z-index:1}
+#ft2{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font-size:7px;color:#4a4f6e;pointer-events:none;z-index:1}
 #end .ftx{font-size:7px;color:#7a809c;margin-top:12px}
 #ed .row{display:flex;gap:8px;flex-wrap:wrap}
+#ed,#ed .t,#ed .h,#msg,#pick label{text-align:center}
+#ed .row{justify-content:center}#ed #rt{text-align:left;padding:10px 10px 38px}
+#pick label{align-items:center}#pick select{text-align:center}
+#rtw{position:relative;flex:1;min-height:0;display:flex}
+#clr{position:absolute;right:8px;bottom:8px;padding:7px 9px;font-size:10px;background:#3a4478;box-shadow:0 3px 0 #1c2248,0 0 0 2px #000}
+@supports(height:100dvh){html,body{height:100dvh}#app{width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9))}}
+#rt{scrollbar-width:thin;scrollbar-color:#ffe14a #1c2248}
+#rt::-webkit-scrollbar{width:8px}
+#rt::-webkit-scrollbar-track{background:#1c2248}
+#rt::-webkit-scrollbar-thumb{background:#ffe14a;border:2px solid #05060f;border-radius:0}
 </style></head><body><div id="app"><div id="g"></div><div id="veh"></div>
 <div class="panel" id="top"><div><span id="km">0</span> км</div><div id="leg">Нажми СТАРТ</div><div id="ld"></div></div>
-<div class="panel" id="ctl"><button id="play">&gt; СТАРТ</button><div id="bar"><i></i></div><span id="cnt">0/0</span>
-<button class="s" id="edit">Маршрут</button><button class="s" id="skip">Итог</button><button class="s" id="spd">2×</button></div>
+<div class="panel" id="ctl"><div class="r1" id="r1"><button id="play">&gt; СТАРТ</button><div id="bar"><i></i></div><span id="cnt">0/0</span><button class="s" id="spd">2×</button></div>
+<div class="r2" id="r2"><button class="s" id="skip">Итог</button><button class="s" id="edit">Маршрут</button></div></div>
 <div class="panel" id="end"></div>
 <div id="ft2">От инди вайб-кодерши @ChibisovaM</div>
-<div class="panel" id="ed"><div class="t">МОЙ 2027 В ПОЕЗДКАХ</div>
+<div class="panel" id="ed"><div class="t">КАРТА ТВОЕГО 2026</div>
 <div class="h">Вставь маршрут: город, транспорт, город и т.д.<br>✈️ самолёт · 🚆 поезд · 🚗 машина<br><span class="g">Пример: Москва ✈️ Париж 🚆 Руан 🚗 Париж</span></div>
-<textarea id="rt" spellcheck="false"></textarea><div id="pick"></div><div id="msg"></div>
+<div id="rtw"><textarea id="rt" spellcheck="false"></textarea><button id="clr" title="Очистить">X</button></div><div id="pick"></div><div id="msg"></div>
 <div class="row"><button id="go">Построить</button><button class="s" id="ex">Пример</button><button class="s" id="edx">Закрыть</button></div>
 <div id="ft">От инди вайб-кодерши @ChibisovaM</div></div></div>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;background:#a00;color:#fff;padding:8px;z-index:99;font:12px monospace';d.textContent='Ошибка: '+e.message;document.body.appendChild(d)})</script>
@@ -253,7 +265,7 @@ clearVeh();done.push({P:l.P,color:l.color,w:l.w,A:l.A,B:l.B});seen.add(l.a);seen
 state.km+=l.d;state.i++;$('km').textContent=fmt(state.km);$('cnt').textContent=state.i+'/'+L.length;
 $('bar').firstChild.style.width=(100*state.i/L.length)+'%';
 }
-function finish(){clearVeh();$('ld').textContent='';resetCam(2000,true);state.done=true;state.busy=false;$('play').textContent='@ ЗАНОВО';
+function finish(){clearVeh();$('ld').textContent='';resetCam(2000,true);state.done=true;state.busy=false;$('play').textContent='ЗАНОВО';
 app.classList.add('fin');$('end').style.display='block';
 $('end').innerHTML=`<div style="opacity:.6">ИТОГ ГОДА</div><div class="big">${fmt(total)} км</div>
 <div style="margin:6px 0 10px;line-height:1.5;font-size:14px">${L.length} поездок · ${used.length} мест<br>${(total/40075).toFixed(2)} экватора Земли<br>${(total/384400*100).toFixed(1)}% пути до Луны</div><button id="cl">Закрыть</button><div class="ftx">От инди вайб-кодерши @ChibisovaM</div>`;
@@ -293,7 +305,7 @@ const j=await r.json(),c=(j.results||[]).map(x=>({name:x.name,lat:x.latitude,lng
 if(c.length){cache[n]=c;store.set('cand16',JSON.stringify(cache));}return c;}
 function decide(n,c){const base=nk(n.split(',')[0].trim()),ex=c.filter(x=>nk(x.name)===base),list=(ex.length?ex:c).slice().sort((a,b)=>b.pop-a.pop);
 if(list.length===1)return{v:list[0]};const a=list[0],b=list[1];
-if(ex.length&&a.pop>0&&a.pop>=10*(b.pop||0))return{v:a};return{ask:list.slice(0,5)};}
+if(a.pop>0&&a.pop>=3*(b.pop||0))return{v:a};return{ask:list.slice(0,5)};}
 const flagEmo=cc=>cc?[...cc.toUpperCase()].map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join(''):'';
 async function applyRoute(R2){state.abort=true;state.paused=false;while(state.busy)await sleep(20);state.abort=false;
 R=R2;build();reset();$('play').textContent='> СТАРТ';$('leg').textContent='Нажми СТАРТ';}
@@ -328,6 +340,9 @@ $('go').onclick=buildFromText;
 $('ex').onclick=()=>{rt.value=routeText(R0);say('',true);};
 $('edx').onclick=()=>{ed.style.display='none';};
 $('edit').onclick=openEd;
+$('clr').onclick=()=>{rt.value='';clearPick();say('',true);rt.focus();};
+function fitSpd(){const r1=$('r1'),r2=$('r2'),sp=$('spd');if(!r1.clientWidth)return;r1.appendChild(sp);if(r1.scrollWidth>r1.clientWidth+1)r2.appendChild(sp);}
+addEventListener('resize',()=>setTimeout(fitSpd,80));fitSpd();setTimeout(fitSpd,500);
 rt.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))buildFromText();});
 const R0=[...R];
 let h0=null;try{const m=location.hash.match(/^#r=(.*)$/);if(m)h0=decodeURIComponent(m[1]);}catch(e){}
