@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://server.arcgisonline.com"><link rel="preconnect" href="https://gibs.earthdata.nasa.gov"><link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://esm.sh"><link rel="preconnect" href="https://flagcdn.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap&subset=cyrillic"><title>Мой 2027 в поездках</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:'Press Start 2P',ui-monospace,monospace;overflow:hidden;image-rendering:pixelated}
+body{display:flex;align-items:center;justify-content:center}
+#app{position:relative;width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9));background:#05060f;overflow:hidden}
+#g{position:absolute;inset:0}#g canvas{image-rendering:pixelated}
+.panel{position:absolute;background:#0b0f24;border:4px solid #fff;border-radius:0;padding:10px 12px;box-shadow:4px 4px 0 #000,inset 0 0 0 2px #2a3050}
+#top{top:12px;left:12px;right:12px;text-align:center}
+#km{font-size:clamp(22px,8vw,36px);color:#ffe14a;text-shadow:3px 3px 0 #ff3b5c}
+#leg{font-size:9px;line-height:1.5;margin-top:8px;min-height:14px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+#leg img,.ic{height:16px;image-rendering:pixelated}
+#ld{font-size:10px;color:#8fe3ff;margin-top:8px;min-height:12px}
+.fin #ctl,.fin #top{display:none}
+#ctl{bottom:26px;left:12px;right:12px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{font-family:inherit;font-size:9px;background:#ff3b5c;border:0;color:#fff;border-radius:0;padding:8px 10px;cursor:pointer;box-shadow:0 4px 0 #8a1a38,0 0 0 2px #000;text-transform:uppercase}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a1a38,0 0 0 2px #000}
+button.s{background:#3a4478;box-shadow:0 4px 0 #1c2248,0 0 0 2px #000}
+#bar{flex:1;min-width:70px;height:12px;background:#1c2248;border:2px solid #fff;border-radius:0;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#ffe14a 0 6px,#ff9a2a 6px 8px)}
+#cnt{font-size:8px}
+#end{left:12px;right:12px;bottom:36px;display:none;text-align:center;z-index:5;padding:14px 12px}
+#end .big{font-size:clamp(20px,7vw,30px);color:#ffe14a;text-shadow:3px 3px 0 #ff3b5c;margin:8px 0}
+#end div{font-size:9px}
+.lb{display:flex;align-items:center;gap:5px;background:#0b0f24;border:2px solid #fff;color:#fff;font:8px 'Press Start 2P',monospace;padding:3px 5px;border-radius:0;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%)}
+.lb img{width:16px;height:12px;object-fit:cover;image-rendering:pixelated}.lb.h{display:none}
+#veh{position:absolute;left:0;top:0;pointer-events:none;z-index:3;display:none;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
+#veh canvas{display:block;image-rendering:pixelated}
+#ed{position:absolute;inset:12px;z-index:20;display:none;flex-direction:column;gap:10px;background:#0b0f24}
+#ed .t{font-size:14px;color:#ffe14a;text-shadow:2px 2px 0 #ff3b5c}
+#ed .h{font-size:8px;line-height:1.9;color:#8fe3ff}#ed .g{color:#7a809c}
+#ft{font-size:7px;text-align:center;color:#7a809c;padding-top:2px}
+#spd{background:#2fb86a;box-shadow:0 4px 0 #14683a,0 0 0 2px #000}
+#rt{flex:1;min-height:0;resize:none;background:#05060f;color:#fff;border:3px solid #fff;border-radius:0;padding:10px;font:15px/1.5 ui-monospace,system-ui,sans-serif;outline:0;box-shadow:inset 0 0 0 2px #2a3050}
+#rt:focus{border-color:#ffe14a}
+#msg{font-size:8px;line-height:1.7;min-height:28px;color:#ff8aa6}#msg.ok{color:#7dff9a}
+#pick{display:none;flex-direction:column;gap:6px;max-height:32%;overflow:auto}
+#pick label{display:flex;flex-direction:column;gap:3px;font-size:8px;color:#ffe14a}
+#pick select{background:#05060f;color:#fff;border:3px solid #fff;border-radius:0;padding:6px;font:13px system-ui,sans-serif;max-width:100%}
+#ft2{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:7px;color:#7a809c;pointer-events:none;z-index:1}
+#end .ftx{font-size:7px;color:#7a809c;margin-top:12px}
+#ed .row{display:flex;gap:8px;flex-wrap:wrap}
+</style></head><body><div id="app"><div id="g"></div><div id="veh"></div>
+<div class="panel" id="top"><div><span id="km">0</span> км</div><div id="leg">Нажми СТАРТ</div><div id="ld"></div></div>
+<div class="panel" id="ctl"><button id="play">&gt; СТАРТ</button><div id="bar"><i></i></div><span id="cnt">0/0</span>
+<button class="s" id="edit">Маршрут</button><button class="s" id="skip">Итог</button><button class="s" id="spd">2×</button></div>
+<div class="panel" id="end"></div>
+<div id="ft2">От инди вайб-кодерши @ChibisovaM</div>
+<div class="panel" id="ed"><div class="t">МОЙ 2027 В ПОЕЗДКАХ</div>
+<div class="h">Вставь маршрут: город, транспорт, город и т.д.<br>✈️ самолёт · 🚆 поезд · 🚗 машина<br><span class="g">Пример: Москва ✈️ Париж 🚆 Руан 🚗 Париж</span></div>
+<textarea id="rt" spellcheck="false"></textarea><div id="pick"></div><div id="msg"></div>
+<div class="row"><button id="go">Построить</button><button class="s" id="ex">Пример</button><button class="s" id="edx">Закрыть</button></div>
+<div id="ft">От инди вайб-кодерши @ChibisovaM</div></div></div>
+<script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;background:#a00;color:#fff;padding:8px;z-index:99;font:12px monospace';d.textContent='Ошибка: '+e.message;document.body.appendChild(d)})</script>
+<script type="module">
+import * as THREE from 'https://esm.sh/three@0.180.0';
+import Globe from 'https://esm.sh/globe.gl?deps=three@0.180.0';
+const PIX=0.5,SC=2;
+const C={
+"Ростов-на-Дону":[47.2357,39.7015],"Москва":[55.7558,37.6173],"Голицыно":[55.6167,36.9833],"Обнинск":[55.0969,36.6101],
+"Красновидово":[56.03,36.05],"Сергиев Посад":[56.3153,38.136],"Санкт-Петербург":[59.9343,30.3351],"Усть-Лабинск":[45.2167,39.6833],
+"Черноголовка":[56.01,38.38],"Серпухов":[54.9167,37.4167],"Поленово":[54.84,37.16],"Гжель":[55.6167,38.0167],"Дубна":[56.7333,37.1667],
+"Батуми":[41.6168,41.6367],"Тбилиси":[41.7151,44.8271],"Смоленск":[54.7826,32.0453],"Стамбул":[41.0082,28.9784],
+"Барселона":[41.3851,2.1734],"Париж":[48.8566,2.3522],"Живерни":[49.0758,1.5336],"Руан":[49.4432,1.0999],"Ярославль":[57.6261,39.8845]};
+const M={c:["🚗","Машина","#ff2b2b"],r:["🚆","Поезд","#2fd36b"],p:["✈️","Самолёт","#22c8ff"]};
+
+
+const F={"Ростов-на-Дону":"ru","Москва":"ru","Голицыно":"ru","Обнинск":"ru","Красновидово":"ru","Сергиев Посад":"ru","Санкт-Петербург":"ru","Усть-Лабинск":"ru","Черноголовка":"ru","Серпухов":"ru","Поленово":"ru","Гжель":"ru","Дубна":"ru","Смоленск":"ru","Ярославль":"ru","Батуми":"ge","Тбилиси":"ge","Стамбул":"tr","Барселона":"es","Париж":"fr","Живерни":"fr","Руан":"fr"};
+const RU_TXT="Новосибирск:55.0084,82.9357;Екатеринбург:56.8389,60.6057;Казань:55.7887,49.1221;Нижний Новгород:56.2965,43.9361;Челябинск:55.1644,61.4368;Самара:53.1959,50.1002;Омск:54.9885,73.3242;Уфа:54.7388,55.9721;Красноярск:56.0153,92.8932;Воронеж:51.6720,39.1843;Пермь:58.0105,56.2502;Волгоград:48.7080,44.5133;Краснодар:45.0355,38.9753;Саратов:51.5336,46.0343;Тюмень:57.1522,65.5272;Тольятти:53.5078,49.4204;Ижевск:56.8498,53.2045;Барнаул:53.3548,83.7698;Ульяновск:54.3282,48.3866;Иркутск:52.2870,104.3050;Хабаровск:48.4802,135.0719;Владивосток:43.1155,131.8855;Махачкала:42.9849,47.5047;Томск:56.4846,84.9476;Оренбург:51.7682,55.0970;Кемерово:55.3547,86.0873;Новокузнецк:53.7596,87.1216;Рязань:54.6269,39.6916;Астрахань:46.3497,48.0408;Набережные Челны:55.7436,52.3958;Пенза:53.1959,45.0183;Липецк:52.6031,39.5708;Киров:58.6036,49.6680;Чебоксары:56.1439,47.2489;Тула:54.1930,37.6177;Калининград:54.7104,20.4522;Курск:51.7304,36.1926;Сочи:43.5855,39.7231;Ставрополь:45.0428,41.9734;Улан-Удэ:51.8335,107.5841;Тверь:56.8587,35.9176;Магнитогорск:53.4129,59.0016;Иваново:57.0004,40.9739;Брянск:53.2434,34.3640;Белгород:50.5997,36.5877;Сургут:61.2540,73.3962;Владимир:56.1290,40.4070;Архангельск:64.5401,40.5433;Чита:52.0340,113.4994;Калуга:54.5138,36.2612;Курган:55.4410,65.3411;Орёл:52.9651,36.0785;Череповец:59.1374,37.9091;Вологда:59.2181,39.8886;Владикавказ:43.0241,44.6817;Саранск:54.1874,45.1839;Мурманск:68.9707,33.0749;Якутск:62.0355,129.6755;Грозный:43.3178,45.6949;Тамбов:52.7213,41.4523;Кострома:57.7679,40.9269;Петрозаводск:61.7849,34.3469;Нижний Тагил:57.9101,59.9813;Таганрог:47.2362,38.8969;Комсомольск-на-Амуре:50.5499,137.0079;Йошкар-Ола:56.6316,47.8750;Братск:56.1325,101.6142;Новороссийск:44.7236,37.7688;Нальчик:43.4981,43.6189;Сыктывкар:61.6688,50.8356;Великий Новгород:58.5215,31.2755;Благовещенск:50.2796,127.5405;Псков:57.8136,28.3496;Рыбинск:58.0446,38.8426;Северодвинск:64.5636,39.8302;Армавир:45.0010,41.1224;Подольск:55.4310,37.5447;Королёв:55.9142,37.8546;Норильск:69.3558,88.1893;Златоуст:55.1717,59.6725;Мытищи:55.9105,37.7363;Люберцы:55.6770,37.8930;Абакан:53.7156,91.4292;Находка:42.8240,132.8928;Уссурийск:43.7970,131.9519;Электросталь:55.7842,38.4448;Коломна:55.0794,38.7783;Майкоп:44.6098,40.1006;Пятигорск:44.0486,43.0594;Одинцово:55.6780,37.2777;Кисловодск:43.9052,42.7168;Домодедово:55.4363,37.7664;Раменское:55.5667,38.2333;Красногорск:55.8317,37.3295;Долгопрудный:55.9333,37.5000;Жуковский:55.5972,38.1203;Пушкино:56.0103,37.8470;Щёлково:55.9207,37.9913;Зеленоград:55.9825,37.1814;Троицк:55.4833,37.3000;Звенигород:55.7300,36.8500;Можайск:55.5073,36.0231;Клин:56.3333,36.7333;Истра:55.9167,36.8667;Волоколамск:56.0356,35.9583;Ногинск:55.8546,38.4414;Орехово-Зуево:55.8058,38.9633;Егорьевск:55.3833,39.0333;Ступино:54.8833,38.0833;Кашира:54.8333,38.1500;Таруса:54.7242,37.1744;Суздаль:56.4192,40.4491;Ростов Великий:57.1900,39.4140;Углич:57.5300,38.3300;Переславль-Залесский:56.7386,38.8533;Александров:56.4000,38.7167;Севастополь:44.6167,33.5254;Симферополь:44.9521,34.1024;Ялта:44.4952,34.1663;Анапа:44.8940,37.3160;Геленджик:44.5622,38.0767;Листвянка:51.8667,104.8333;Валдай:57.9833,33.2500;Выборг:60.7094,28.7527;Светлогорск:54.9420,20.1500;Зеленоградск:54.9590,20.4770;Сортавала:61.7033,30.6903;Гатчина:59.5760,30.1280;Петергоф:59.8833,29.9000;Пушкин:59.7167,30.4000;Тихвин:59.6444,33.5144;Элиста:46.3078,44.2558;Горно-Алтайск:51.9581,85.9603;Салехард:66.5299,66.6019;Магадан:59.5611,150.8008;Южно-Сахалинск:46.9591,142.7380;Петропавловск-Камчатский:53.0370,158.6559;Кызыл:51.7191,94.4378;Биробиджан:48.7928,132.9217;Анадырь:64.7336,177.5169;Ханты-Мансийск:61.0042,69.0019;Нарьян-Мар:67.6380,53.0069";
+const BUILTIN=new Set();
+RU_TXT.split(';').forEach(e=>{const i=e.lastIndexOf(':');const n=e.slice(0,i),[la,lo]=e.slice(i+1).split(',').map(Number);if(!C[n]){C[n]=[la,lo];F[n]='ru';}});
+Object.keys(C).forEach(k=>BUILTIN.add(k));
+const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
+function hav(a,b){const R=6371.0088,dl=rad(b[0]-a[0]),dn=rad(b[1]-a[1]);
+const h=Math.sin(dl/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function gc(A,B,t){const f1=rad(A[0]),l1=rad(A[1]),f2=rad(B[0]),l2=rad(B[1]);
+const d=hav(A,B)/6371.0088;if(d<1e-9)return A;
+const a=Math.sin((1-t)*d)/Math.sin(d),b=Math.sin(t*d)/Math.sin(d);
+const x=a*Math.cos(f1)*Math.cos(l1)+b*Math.cos(f2)*Math.cos(l2),y=a*Math.cos(f1)*Math.sin(l1)+b*Math.cos(f2)*Math.sin(l2),z=a*Math.sin(f1)+b*Math.sin(f2);
+return [deg(Math.atan2(z,Math.hypot(x,y))),deg(Math.atan2(y,x))];}
+let R=["Ростов-на-Дону", "c", "Москва", "c", "Обнинск", "c", "Москва", "r", "Санкт-Петербург", "r", "Москва", "p", "Санкт-Петербург", "p", "Москва", "p", "Усть-Лабинск", "r", "Москва", "c", "Серпухов", "c", "Поленово", "c", "Москва", "r", "Гжель", "r", "Москва", "c", "Дубна", "c", "Москва", "p", "Батуми", "r", "Тбилиси", "p", "Москва", "r", "Смоленск", "r", "Москва", "r", "Санкт-Петербург", "r", "Москва", "r", "Санкт-Петербург", "r", "Москва", "p", "Стамбул", "p", "Барселона", "r", "Париж", "r", "Живерни", "r", "Руан", "r", "Париж", "p", "Стамбул", "p", "Москва", "r", "Ярославль", "r", "Москва", "p", "Санкт-Петербург", "r", "Москва"];
+const L=[];let total=0,used=[],MAJ=new Set();
+function build(){L.length=0;const lane={};
+for(let i=0;i+2<R.length;i+=2){const a=R[i],m=R[i+1],b=R[i+2];const A=C[a],B=C[b];const d=hav(A,B);
+const key=[a,b].sort().join('|');const k=lane[key]=(lane[key]===undefined?0:lane[key]+1);
+const [c0,c1]=[a,b].sort().map(n=>C[n]);
+let dy=c1[0]-c0[0],dx=(c1[1]-c0[1])*Math.cos(rad((c0[0]+c1[0])/2));const nn=Math.hypot(dx,dy)||1;dy/=nn;dx/=nn;
+const side=k===0?0:(k%2?1:-1)*Math.ceil(k/2);
+const lift=0,lat0=side*Math.min(.5,.04+d/4000);
+const f=t=>{const q=gc(A,B,t),s0=Math.min(1,Math.min(t,1-t)*5),s=s0*s0*(3-2*s0);const cl=Math.cos(rad(q[0]))||1;
+return [q[0]+(-dx)*lat0*s*0+dx*lat0*s*0+(dx)*lat0*s,q[1]+(-dy)*lat0*s/cl,.002+.0012*Math.abs(side)*s];};
+const n=Math.min(80,Math.max(6,Math.ceil(d/35)));
+const P=[];for(let j=0;j<=n;j++){const t=j/n,q=f(t);P.push([q[0],q[1],q[2],t]);}
+L.push({a,b,m,d,A,B,P,f,color:M[m][2],w:5*(.35+.6*Math.min(1,d/2500))});}
+total=L.reduce((s,l)=>s+l.d,0);used=[...new Set(R.filter((_,i)=>i%2==0))];const cn={};R.filter((_,i)=>i%2==0).forEach(n=>cn[n]=(cn[n]||0)+1);MAJ=new Set(used.filter(n=>cn[n]>1||n===R[0]));}
+build();
+const fmt=n=>String(Math.round(n));
+const app=document.getElementById('app');
+const world=Globe()(document.getElementById('g')).width(app.clientWidth).height(app.clientHeight)
+.globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+.backgroundColor('#05060f')
+.globeTileEngineUrl((x,y,l)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${l}/${y}/${x}`)
+;
+world.pathPoints('P').pathPointLat(p=>p[0]).pathPointLng(p=>p[1]).pathPointAlt(p=>p[2]).pathColor('color').pathStroke('w').pathTransitionDuration(0).pathResolution(2)
+.htmlLat('lat').htmlLng('lng').htmlAltitude(.005).htmlTransitionDuration(0)
+.htmlElement(d=>{const e=document.createElement('div');e.className='lb';e.dataset.major=d.major?1:0;e.innerHTML=(d.f?`<img src="https://flagcdn.com/w40/${d.f}.png">`:'')+`<span>${d.name}</span>`;return e;});
+world.renderer().setPixelRatio(PIX);world.controls().autoRotate=false;world.controls().minDistance=101;world.controls().zoomSpeed=1.2;
+const seen=new Set([R[0]]);const cityD=n=>({lat:C[n][0],lng:C[n][1],name:n,f:F[n],major:MAJ.has(n)});
+function showCities(){world.htmlElementsData([...seen].map(cityD));}
+showCities();
+world.pointLat('lat').pointLng('lng').pointColor('color').pointRadius('r').pointAltitude(.004).pointResolution(20);
+function nodes(){world.pointsData([]);}
+const state={i:0,km:0,spd:2,run:false,done:false,busy:false,paused:false,abort:false};
+const $=id=>document.getElementById(id);
+$('cnt').textContent='0/'+L.length;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const done=[];
+
+const BODY={p:'#ffffff',c:'#ffd24a',r:'#4ade80'};
+const KIND={p:'plane',c:'car',r:'train'};
+const cw=g=>{const h=g.length,w=g[0].length;return Array.from({length:w},(_,i)=>Array.from({length:h},(_,j)=>g[h-1-j][i]).join(''))};
+const mir=g=>g.map(r=>[...r].reverse().join(''));
+const half=h=>h.map(r=>r+[...r].slice(0,-1).reverse().join(''));
+const PLANE=half(["........k",".......kw",".......kw","......kww","......kwg","......kww","......kww","kkkkkkkww","kwwwwwwww","krwwwwwww",".kkkkkkww","......kww","......kww",".....kkww","....kwwww","....kkkkk"]);
+const CAR_R=["................","....kkkkkkk.....","...kbggbgggk....","..kbbggbgggbk...","kkbbbbbbbbbbbkk.","kbbbbbbbbbbbbbyk","kddddddddddddddk",".kxxk......kxxk.","..xx........xx.."];
+const CAR_D=["..kkkkkk..",".kggggggk.",".kggggggk.","kbbbbbbbbk","kybbbbbbyk","kbbkkkkbbk","kddddddddk","kxxkkkkxxk",".xx....xx."];
+const CAR_U=["..kkkkkk..",".kggggggk.",".kbggggbk.","kbbbbbbbbk","krbbbbbbrk","kbbbbbbbbk","kddddddddk","kxxkkkkxxk",".xx....xx."];
+function trainSide(){const W=49,H=12,sh=13,g=Array.from({length:H},()=>Array(W).fill('.'));
+const xr={1:22,2:27,3:30,4:32,5:33,6:34,7:33,8:32};for(const r in xr)xr[r]+=sh;
+for(let r=1;r<=8;r++)for(let x=1;x<=xr[r];x++)g[r][x]='b';
+for(let x=1;x<=xr[1];x++)g[1][x]='d';
+for(let x=1;x<=xr[6];x++)g[6][x]='y';for(let x=1;x<=xr[7];x++)g[7][x]='d';for(let x=1;x<=xr[8];x++)g[8][x]='D';
+[3,8,14,19,33].forEach(x=>{for(let r=3;r<=4;r++)for(let k=0;k<4;k++)g[r][x+k]='g';});
+[11,23].forEach(x=>{for(let r=2;r<=5;r++){g[r][x]='k';g[r][x+1]='k';}});
+for(let r=2;r<=5;r++)for(let k=0;k<2;k++)g[r][37+k]='D';
+[[39,2,40],[39,3,43],[40,4,45]].forEach(([x,r,e])=>{for(let k=x;k<=e;k++)g[r][k]='G';});
+g[5][46]='y';
+for(let x=5;x<=10;x++)g[0][x]='k';g[0][7]='k';
+[3,7,15,19,36,40].forEach(x=>{for(let r=9;r<=10;r++){g[r][x]='x';g[r][x+1]='x';}});
+for(let x=2;x<=44;x++)if(g[9][x]==='.')g[9][x]='k';
+const o=g.map(r=>r.slice()),nb=[[1,0],[-1,0],[0,1],[0,-1]];
+for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(g[j][i]==='.'&&nb.some(([a,b])=>g[j+b]&&g[j+b][i+a]&&g[j+b][i+a]!=='.'&&g[j+b][i+a]!=='k'))o[j][i]='k';
+return o.map(r=>r.join(''));}
+const TRN_D=[".....kkkkk.....","..kkkdddddkkk..",".kbbbbbbbbbbbk.",".kbGGGGGGGGGbk.",".kbGGGGGGGGGbk.",".kbbbbbbbbbbbk.",".kbyybbbbbyybk.",".kbbbbbbbbbbbk.",".kyyyyyyyyyyyk.",".kdddddddddddk.",".kkkkkkkkkkkkk.","..kxx.....xxk..","...xx.....xx..."];
+const TRN_U=[".....kkkkk.....","..kkkdddddkkk..",".kbbbbbbbbbbbk.",".kbbbGGGGGbbbk.",".kbbbGGGGGbbbk.",".kbbbdddddbbbk.",".kbrrbbbbbrrbk.",".kbbbbbbbbbbbk.",".kyyyyyyyyyyyk.",".kdddddddddddk.",".kkkkkkkkkkkkk.","..kxx.....xxk..","...xx.....xx..."];
+const BASE={plane:{up:PLANE,right:cw(PLANE),down:cw(cw(PLANE)),left:cw(cw(cw(PLANE)))},
+car:{right:CAR_R,left:mir(CAR_R),down:CAR_D,up:CAR_U},
+train:{right:trainSide(),left:mir(trainSide()),down:TRN_D,up:TRN_U}};
+const shade=h=>{const n=parseInt(h.slice(1),16);const f=v=>Math.round(v*.68).toString(16).padStart(2,'0');return '#'+f(n>>16&255)+f((n>>8)&255)+f(n&255);};
+const DIAG={ur:-45,dr:45,dl:135,ul:-135};
+function rotg(g,deg){const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),h=g.length,w=g[0].length,n=Math.ceil(Math.hypot(w,h))+1,out=[];
+for(let j=0;j<n;j++){let r='';for(let i=0;i<n;i++){const x=i+.5-n/2,y=j+.5-n/2,sx=Math.floor(x*c+y*sn+w/2),sy=Math.floor(-x*sn+y*c+h/2);
+r+=(sx>=0&&sx<w&&sy>=0&&sy<h)?g[sy][sx]:'.';}out.push(r);}return out;}
+function isoGrid(kind,dir){const N=96,g=Array.from({length:N},()=>Array(N).fill('.')),up=dir==='ur';
+const U=up?[2,-1]:[2,1],V=up?[2,1]:[-2,1],ox=N/2,oy=N/2;
+const P=(u,v,z)=>[ox+u*U[0]+v*V[0],oy+u*U[1]+v*V[1]-z];
+const poly=(q,ch)=>{const pts=q.map(a=>P(...a));let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);});
+for(let j=Math.floor(y0);j<=Math.ceil(y1);j++)for(let i=Math.floor(x0);i<=Math.ceil(x1);i++){const cx=i+.5,cy=j+.5;let ins=false;
+for(let a=0,b=pts.length-1;a<pts.length;b=a++){const[xa,ya]=pts[a],[xb,yb]=pts[b];if((ya>cy)!==(yb>cy)&&cx<(xb-xa)*(cy-ya)/(yb-ya)+xa)ins=!ins;}
+if(ins&&j>=0&&j<N&&i>=0&&i<N)g[j][i]=ch;}};
+const dot=(u,v,z,ch,w=1,h=1)=>{const[x,y]=P(u,v,z);for(let a=0;a<w;a++)for(let b=0;b<h;b++)g[Math.floor(y)+b][Math.floor(x)+a]=ch;};
+const box=(u0,u1,v0,v1,z0,z1,cT,cS,cF)=>{const Fu=up?u0:u1;
+poly([[Fu,v0,z0],[Fu,v1,z0],[Fu,v1,z1],[Fu,v0,z1]],cF);
+poly([[u0,v1,z0],[u1,v1,z0],[u1,v1,z1],[u0,v1,z1]],cS);
+poly([[u0,v0,z1],[u1,v0,z1],[u1,v1,z1],[u0,v1,z1]],cT);};
+const Fu=(a,b)=>up?a:b,lamp=up?'r':'y';
+if(kind==='car'){box(0,7,0,3.6,.8,2.8,'b','d','D');box(1.6,5,.5,3.1,2.8,4.6,'b','g','G');
+dot(Fu(0,7),.8,1.6,lamp);dot(Fu(0,7),2.8,1.6,lamp);dot(1.4,3.6,.4,'x',2,2);dot(5.4,3.6,.4,'x',2,2);}
+else if(kind==='train'){const cars=up?[[9.8,14.2],[4.9,9.3],[0,4.4]]:[[0,4.4],[4.9,9.3],[9.8,14.2]];
+cars.forEach(([a,b])=>{box(a,b,0,3,.8,3.8,'b','d','D');poly([[a+.3,.8,3.8],[b-.3,.8,3.8],[b-.3,2.2,3.8],[a+.3,2.2,3.8]],'d');
+[a+.4,a+1.8].forEach(u=>poly([[u,3,2.2],[u+1.1,3,2.2],[u+1.1,3,3.3],[u,3,3.3]],'g'));
+poly([[a+3.1,3,1],[a+3.9,3,1],[a+3.9,3,3.2],[a+3.1,3,3.2]],'D');
+poly([[a,3,1.2],[b,3,1.2],[b,3,1.6],[a,3,1.6]],'y');
+dot(a+.8,3,.2,'x',2,2);dot(a+3,3,.2,'x',2,2);});
+const f=Fu(0,14.2);poly([[f,.4,2],[f,2.6,2],[f,2.6,3.5],[f,.4,3.5]],'G');dot(f,.6,1.2,lamp);dot(f,2.4,1.2,lamp);
+box(6.4,7.6,1.1,1.9,3.8,4.7,'k','k','k');}
+else{box(3.2,6,-3,1.3,1.5,1.9,'b','d','D');box(0,9,1.3,2.7,1,2.6,'b','d','D');
+poly([[0,2,2.6],[1.6,2,2.6],[.6,2,4.8],[0,2,4.8]],'r');
+box(.2,1.6,-.8,1.3,1.7,2,'b','d','D');box(.2,1.6,2.7,4.8,1.7,2,'b','d','D');
+poly([[6.4,1.6,2.6],[7.9,1.6,2.6],[7.9,2.4,2.6],[6.4,2.4,2.6]],'g');
+box(3.2,6,2.7,7,1.5,1.9,'b','d','D');
+box(.2,1.6,-.8,1.3,1.7,2,'b','d','D');}
+const o=g.map(r=>r.slice()),nb=[[1,0],[-1,0],[0,1],[0,-1]];
+for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(g[j][i]==='.'&&nb.some(([a,b])=>g[j+b]&&g[j+b][i+a]&&g[j+b][i+a]!=='.'))o[j][i]='k';
+let x0=N,x1=0,y0=N,y1=0;for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(o[j][i]!=='.'){x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,j);y1=Math.max(y1,j);}
+return o.slice(y0,y1+1).map(r=>r.slice(x0,x1+1).join(''));}
+function gridFor(m,dir){const B=BASE[KIND[m]];if(B[dir])return B[dir];
+const k=KIND[m],base=dir[0]==='d'?'dr':'ur',key='_'+base;if(!B[key])B[key]=isoGrid(k,base);
+return B[dir]=dir[1]==='r'?B[key]:mir(B[key]);}
+const SECT={right:0,dr:45,down:90,dl:135,left:180,ul:-135,up:-90,ur:-45};
+const angD=(a,b)=>Math.abs(((a-b+540)%360)-180);
+const spCache={};
+function sprite(m,dir){const key=m+dir;if(spCache[key])return spCache[key];
+const g=gridFor(m,dir),body=BODY[m],P={k:'#14122b',w:'#ffffff',g:'#8fe3ff',r:'#ff3b5c',y:'#ffe14a',x:'#2b2b3a',b:body,d:shade(body),D:shade(shade(body)),G:'#4f9fc0'};
+const c=document.createElement('canvas');c.width=g[0].length*SC;c.height=g.length*SC;const x=c.getContext('2d');
+g.forEach((row,j)=>[...row].forEach((ch,i)=>{if(P[ch]){x.fillStyle=P[ch];x.fillRect(i*SC,j*SC,SC,SC);}}));
+return spCache[key]=c;}
+const iconURL=m=>{const c=sprite(m,KIND[m]==='plane'?'up':'right'),k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);return k.toDataURL();};
+const veh=$('veh');function clearVeh(){veh.style.display='none'}
+const V3=(o)=>new THREE.Vector3(o.x,o.y,o.z);
+function basis(l,p){const t0=Math.max(0,p-.01),t1=Math.min(1,p+.01);
+const q=l.f(p),qa=l.f(t0),qb=l.f(t1);
+const c=V3(world.getCoords(q[0],q[1],q[2])),ca=V3(world.getCoords(qa[0],qa[1],qa[2])),cb=V3(world.getCoords(qb[0],qb[1],qb[2]));
+const up=c.clone().normalize();let fwd=cb.sub(ca);fwd.sub(up.clone().multiplyScalar(fwd.dot(up)));
+if(fwd.lengthSq()<1e-12)fwd=V3(world.getCoords(l.B[0],l.B[1],0)).sub(c);fwd.sub(up.clone().multiplyScalar(fwd.dot(up))).normalize();
+return {c,up,fwd,right:up.clone().cross(fwd).normalize()};}
+let curDir='right',curKey='',svx=1,svy=0,lastLeg=null,lastCh=0,lastSv=0;const RING=['right','dr','down','dl','left','ul','up','ur'];
+function placeVeh(l,p,alt){const b=basis(l,p),q=l.f(p),q1=l.f(Math.max(0,p-.04)),q2=l.f(Math.min(1,p+.04));
+const S=(z)=>world.getScreenCoords(z[0],z[1],z[2]),s=S(q),s1=S(q1),s2=S(q2);
+if(s&&s1&&s2&&isFinite(s.x)){const dx=s2.x-s1.x,dy=s2.y-s1.y;
+const n=Math.hypot(dx,dy),now=performance.now();
+if(n>.3){const ux=dx/n,uy=dy/n,sec=(x,y)=>{const an=Math.atan2(y,x)*180/Math.PI;let bs='right',bd=1e9;for(const k in SECT){const d=angD(an,SECT[k]);if(d<bd){bd=d;bs=k;}}return bs;};
+if(lastLeg!==l){lastLeg=l;svx=ux;svy=uy;curDir=sec(ux,uy);lastCh=now;lastSv=now;}
+else{const k=1-Math.exp(-(now-lastSv)/350);lastSv=now;svx+=(ux-svx)*k;svy+=(uy-svy)*k;}
+const an=Math.atan2(svy,svx)*180/Math.PI,best=sec(svx,svy);
+if(best!==curDir&&angD(an,SECT[curDir])>32&&now-lastCh>400){const i=RING.indexOf(curDir),j=RING.indexOf(best);curDir=RING[(i+(((j-i+8)%8)<=4?1:7))%8];lastCh=now;}}
+const key=l.m+curDir;if(key!==curKey){curKey=key;veh.replaceChildren(sprite(l.m,curDir));}
+veh.style.left=s.x+'px';veh.style.top=s.y+'px';veh.style.display='block';}
+return b;}
+let cust=false;const cpos=new THREE.Vector3(),ctgt=new THREE.Vector3(),cup=new THREE.Vector3(0,1,0);
+const NORTH=new THREE.Vector3(0,1,0);
+const DST=l=>V3(world.getCoords(l.B[0],l.B[1],0));
+let altS=1.8;const AV=l=>V3(world.getCoords(l.A[0],l.A[1],0));
+function camFollow(b,alt,k,dst,wb,A,s){altS+=(alt-altS)*k;const D=altS*100,cam=world.camera(),ct=world.controls();
+const base=A.clone().lerp(b.c.clone().lerp(dst,wb),s).setLength(100),up=base.clone().normalize();
+let n=NORTH.clone().sub(up.clone().multiplyScalar(NORTH.dot(up)));if(n.lengthSq()<1e-6)n.set(0,0,1);n.normalize();
+const pos=base.clone().addScaledVector(up,D*.6).addScaledVector(n,-D*.75);
+if(!cust){cpos.copy(cam.position);ctgt.copy(ct.target);cust=true;ct.enabled=false;}
+cpos.lerp(pos,k);ctgt.lerp(base,k);
+cam.position.copy(cpos);cam.up.set(0,1,0);ct.target.copy(ctgt);cam.lookAt(ctgt);}
+function resetCam(t,fin){altS=fin?2.1:1.8;const cam=world.camera(),ct=world.controls();cust=false;ct.target.set(0,0,0);cam.up.set(0,1,0);ct.enabled=true;world.pointOfView(fin?{lat:49,lng:22,altitude:2.1}:{lat:50,lng:35,altitude:1.8},t===undefined?1500:t);}
+const altFor=l=>Math.min(2,Math.max(.03,l.d/(l.d<1500?5500:3500)));
+const raf=()=>new Promise(r=>requestAnimationFrame(r));
+let lastT=performance.now();
+function kf(tau){const n=performance.now(),dt=Math.min(.1,(n-lastT)/1000);lastT=n;return 1-Math.exp(-dt/tau);}
+let lastF=performance.now();
+async function tick(){await raf();const n=performance.now();let dt=n-lastF;lastF=n;
+if(state.paused){while(state.paused&&!state.abort)await raf();lastF=performance.now();dt=0;}
+return Math.min(dt,100);}
+async function step(fast){
+const l=L[state.i];
+if(!fast){const alt=altFor(l),wb=l.d<300?.8:l.d<1500?.5:.15,tau=.7/Math.sqrt(state.spd);
+$('leg').innerHTML=`<img src="${iconURL(l.m)}"><span>${l.a} → ${l.b}</span>`;$('ld').textContent=fmt(l.d)+' км';
+let el=0;const pre=cust?0:900/Math.sqrt(state.spd);
+while(el<pre&&!state.abort){const b=placeVeh(l,0,alt);camFollow(b,alt,kf(tau),DST(l),wb,AV(l),0);el+=await tick();}
+const dur=Math.min(7500,l.d<500?2200+l.d*3.2:3000+l.d*1.2)/state.spd,from=state.km;el=0;
+while(!state.abort){el+=await tick();const raw=Math.min(1,el/dur),p=raw*raw*(3-2*raw);
+const q=l.f(p);const pts=l.P.filter(x=>x[3]<=p).concat([[q[0],q[1],q[2],p]]);
+world.pathsData([...done,{P:pts,color:l.color,w:l.w}]);const b=placeVeh(l,p,alt);const e=Math.max(0,Math.min(1,(p-.55)/.4)),wbe=wb+(1-wb)*e*e*(3-2*e);const sp=Math.min(1,p/.35);camFollow(b,alt,kf(tau),DST(l),wbe,AV(l),sp*sp*(3-2*sp));if(p>.8&&!seen.has(l.b)){seen.add(l.b);showCities();}
+$('km').textContent=fmt(from+l.d*p);if(raw>=1)break;}
+}
+clearVeh();done.push({P:l.P,color:l.color,w:l.w,A:l.A,B:l.B});seen.add(l.a);seen.add(l.b);showCities();world.pathsData([...done]);
+state.km+=l.d;state.i++;$('km').textContent=fmt(state.km);$('cnt').textContent=state.i+'/'+L.length;
+$('bar').firstChild.style.width=(100*state.i/L.length)+'%';
+}
+function finish(){clearVeh();$('ld').textContent='';resetCam(2000,true);state.done=true;state.busy=false;$('play').textContent='@ ЗАНОВО';
+app.classList.add('fin');$('end').style.display='block';
+$('end').innerHTML=`<div style="opacity:.6">ИТОГ ГОДА</div><div class="big">${fmt(total)} км</div>
+<div style="margin:6px 0 10px;line-height:1.5;font-size:14px">${L.length} поездок · ${used.length} мест<br>${(total/40075).toFixed(2)} экватора Земли<br>${(total/384400*100).toFixed(1)}% пути до Луны</div><button id="cl">Закрыть</button><div class="ftx">От инди вайб-кодерши @ChibisovaM</div>`;
+$('cl').onclick=()=>{app.classList.remove('fin');$('end').style.display='none';};}
+async function run(){if(state.done)reset();state.busy=true;state.paused=false;state.abort=false;$('play').textContent='|| ПАУЗА';
+while(!state.abort&&state.i<L.length)await step(false);
+state.busy=false;if(state.abort)return;finish();}
+function reset(){clearVeh();$('ld').textContent='';resetCam(0);seen.clear();seen.add(R[0]);showCities();world.pointsData([]);state.i=0;state.km=0;state.done=false;done.length=0;world.pathsData([]);$('km').textContent=0;$('bar').firstChild.style.width='0';$('cnt').textContent='0/'+L.length;app.classList.remove('fin');$('end').style.display='none';}
+$('play').onclick=()=>{if(state.busy){state.paused=!state.paused;$('play').textContent=state.paused?'> ДАЛЕЕ':'|| ПАУЗА';}else run()};
+$('spd').onclick=()=>{state.spd=state.spd>=4?1:state.spd*2;$('spd').textContent=state.spd+'×'};
+$('skip').onclick=async()=>{state.abort=true;state.paused=false;while(state.busy)await sleep(20);state.abort=false;if(state.done)reset();while(state.i<L.length)await step(true);$('cnt').textContent=L.length+'/'+L.length;finish();};
+function upd(){const a=world.pointOfView().altitude;document.querySelectorAll('.lb').forEach(e=>e.classList.toggle('h',!app.classList.contains('fin')&&a>1.1&&e.dataset.major!=='1'))}
+world.controls().addEventListener('change',upd);setInterval(upd,400);
+addEventListener('resize',()=>setTimeout(()=>world.width(app.clientWidth).height(app.clientHeight),50));
+world.pointOfView({lat:50,lng:35,altitude:1.8});
+
+const MODEOF={};[['p','✈🛩🛫🛬'],['r','🚆🚂🚄🚅🚈🚇🚝🚞🚋🚊'],['c','🚗🚙🚕🚘🚓🚐🚌🚎🚑🚒🚚']].forEach(([m,cs])=>[...cs].forEach(ch=>MODEOF[ch]=m));
+const EMO=new RegExp('(['+Object.keys(MODEOF).join('')+'])','u');
+const nk=x=>x.toLowerCase().replace(/ё/g,'е');const CL={};Object.keys(C).forEach(k=>CL[nk(k)]=k);
+const ALIAS={'питер':'Санкт-Петербург','спб':'Санкт-Петербург','петербург':'Санкт-Петербург','санкт петербург':'Санкт-Петербург','мск':'Москва','ростов':'Ростов-на-Дону'};
+const canon=n=>{const k=nk(n);return CL[k]||ALIAS[k]||n.charAt(0).toUpperCase()+n.slice(1);};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const NUM2={p:'✈️',r:'🚆',c:'🚗'};
+const routeText=r=>r.map((x,i)=>i%2?' '+NUM2[x]+' ':x).join('');
+function parseRoute(text){const t=text.replace(/[\uFE0F\u200d]/g,'').replace(/\s+/g,' ');const parts=t.split(EMO),out=[];
+const trim=x=>x.replace(/^[\s,;:→>|\-–—]+|[\s,;:→>|\-–—]+$/g,'');
+if(!t.trim())return{err:'Поле пустое: вставь маршрут.'};
+if(parts.length<3)return{err:/\p{Extended_Pictographic}/u.test(t)?'Не вижу известного эмодзи транспорта. Используй ✈️ 🚆 или 🚗.':'Между городами нет эмодзи транспорта. Пример: Москва ✈️ Париж.'};
+for(let i=0;i<parts.length;i++){if(i%2){out.push(MODEOF[parts[i]]);}else{const c=trim(parts[i]);if(!c)return{err:i?'После эмодзи '+parts[i-1]+' нет города.':'Перед первым эмодзи нет города.'};{const bad=c.match(/\p{Extended_Pictographic}/u);if(bad)return{err:'Незнакомый эмодзи '+bad[0]+' рядом с «'+c.replace(bad[0],'').trim()+'». Используй ✈️ 🚆 или 🚗.'};out.push(canon(c));}}}
+for(let i=0;i+2<out.length;i+=2)if(out[i]===out[i+2])return{err:'Два раза подряд один город: '+out[i]+'.'};
+return{R:out};}
+async function fetchCands(n){const cache=JSON.parse(store.get('cand16')||'{}');if(cache[n])return cache[n];
+const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);let r;
+try{r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&format=json&language=ru&name='+encodeURIComponent(n),{signal:ctl.signal});}catch(e){clearTimeout(t);throw new Error('net');}
+clearTimeout(t);if(!r.ok)throw new Error('net');
+const j=await r.json(),c=(j.results||[]).map(x=>({name:x.name,lat:x.latitude,lng:x.longitude,cc:(x.country_code||'').toLowerCase(),country:x.country||'',admin:x.admin1||'',pop:x.population||0}));
+if(c.length){cache[n]=c;store.set('cand16',JSON.stringify(cache));}return c;}
+function decide(n,c){const base=nk(n.split(',')[0].trim()),ex=c.filter(x=>nk(x.name)===base),list=(ex.length?ex:c).slice().sort((a,b)=>b.pop-a.pop);
+if(list.length===1)return{v:list[0]};const a=list[0],b=list[1];
+if(ex.length&&a.pop>0&&a.pop>=10*(b.pop||0))return{v:a};return{ask:list.slice(0,5)};}
+const flagEmo=cc=>cc?[...cc.toUpperCase()].map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join(''):'';
+async function applyRoute(R2){state.abort=true;state.paused=false;while(state.busy)await sleep(20);state.abort=false;
+R=R2;build();reset();$('play').textContent='> СТАРТ';$('leg').textContent='Нажми СТАРТ';}
+const ed=$('ed'),rt=$('rt'),msg=$('msg');
+const say=(t,ok)=>{msg.textContent=t;msg.className=ok?'ok':'';};
+function openEd(){ed.style.display='flex';rt.focus();}
+let pend=null,pendText='';
+const pickBox=$('pick');
+function clearPick(){pend=null;pickBox.replaceChildren();pickBox.style.display='none';}
+function showPick(ask){pend=ask;pendText=rt.value;pickBox.replaceChildren();
+for(const n in ask){const row=document.createElement('label'),sp=document.createElement('span'),sel=document.createElement('select');sp.textContent=n;sel.dataset.n=n;
+ask[n].forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=[flagEmo(c.cc),c.name,c.admin,c.country].filter(Boolean).join(' · ');sel.appendChild(o);});
+row.append(sp,sel);pickBox.appendChild(row);}
+pickBox.style.display='flex';}
+async function buildFromText(){const text=rt.value;if(!text.trim()){say('Поле пустое: вставь маршрут.');return;}
+const p=parseRoute(text);if(p.err){say(p.err);return;}
+const mem=JSON.parse(store.get('pick16')||'{}'),chosen={};
+if(pend&&pendText===text)document.querySelectorAll('#pick select').forEach(sel=>{chosen[sel.dataset.n]=pend[sel.dataset.n][+sel.value];});
+const need=[...new Set(p.R.filter((_,i)=>i%2==0))].filter(n=>!BUILTIN.has(n));
+say(need.length?'Ищу города: '+need.join(', ')+'…':'Строю…',true);
+const found={},ask={},none=[],net=[];
+await Promise.all(need.map(async n=>{if(chosen[n]){found[n]=chosen[n];mem[n]=chosen[n];return;}if(mem[n]){found[n]=mem[n];return;}
+try{const c=await fetchCands(n);if(!c.length){none.push(n);return;}const d=decide(n,c);if(d.v)found[n]=d.v;else ask[n]=d.ask;}catch(e){net.push(n);}}));
+if(net.length){say('Нет связи с сервисом поиска городов (Open-Meteo), не удалось проверить: '+net.join(', ')+'. Проверь интернет и нажми «Построить» ещё раз.');return;}
+if(none.length){clearPick();say('Не нашла: '+none.join(', ')+'. Проверь написание или добавь страну: Париж, Франция.');return;}
+if(Object.keys(ask).length){showPick(ask);say('Нашлось несколько вариантов для: '+Object.keys(ask).join(', ')+'. Выбери нужные в списках и нажми «Построить» ещё раз.',true);return;}
+store.set('pick16',JSON.stringify(mem));clearPick();
+need.forEach(n=>{C[n]=[found[n].lat,found[n].lng];F[n]=found[n].cc;});
+await applyRoute(p.R);store.set('route15',text);try{history.replaceState(null,'','#r='+encodeURIComponent(text))}catch(e){}
+say('',true);ed.style.display='none';}
+$('go').onclick=buildFromText;
+$('ex').onclick=()=>{rt.value=routeText(R0);say('',true);};
+$('edx').onclick=()=>{ed.style.display='none';};
+$('edit').onclick=openEd;
+rt.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))buildFromText();});
+const R0=[...R];
+let h0=null;try{const m=location.hash.match(/^#r=(.*)$/);if(m)h0=decodeURIComponent(m[1]);}catch(e){}
+rt.value=h0||store.get('route15')||routeText(R0);
+openEd();
+</script></body></html>
