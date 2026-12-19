@@ -275,7 +275,7 @@ while(!state.abort&&state.i<L.length)await step(false);
 state.busy=false;if(state.abort)return;finish();}
 function reset(){clearVeh();$('ld').textContent='';resetCam(0);seen.clear();seen.add(R[0]);showCities();world.pointsData([]);state.i=0;state.km=0;state.done=false;done.length=0;world.pathsData([]);$('km').textContent=0;$('bar').firstChild.style.width='0';$('cnt').textContent='0/'+L.length;app.classList.remove('fin');$('end').style.display='none';}
 $('play').onclick=()=>{if(state.busy){state.paused=!state.paused;$('play').textContent=state.paused?'> ДАЛЕЕ':'|| ПАУЗА';}else run()};
-$('spd').onclick=()=>{state.spd=state.spd>=4?1:state.spd*2;$('spd').textContent=state.spd+'×'};
+$('spd').onclick=()=>{state.spd=state.spd>=8?1:state.spd*2;$('spd').textContent=state.spd+'×'};
 $('skip').onclick=async()=>{state.abort=true;state.paused=false;while(state.busy)await sleep(20);state.abort=false;if(state.done)reset();while(state.i<L.length)await step(true);$('cnt').textContent=L.length+'/'+L.length;finish();};
 function upd(){const a=world.pointOfView().altitude;document.querySelectorAll('.lb').forEach(e=>e.classList.toggle('h',!app.classList.contains('fin')&&a>1.1&&e.dataset.major!=='1'))}
 world.controls().addEventListener('change',upd);setInterval(upd,400);
