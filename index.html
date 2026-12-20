@@ -4,9 +4,9 @@
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:'Press Start 2P',ui-monospace,monospace;overflow:hidden;image-rendering:pixelated}
 body{display:flex;align-items:center;justify-content:center}
 #app{position:relative;width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9));background:#05060f;overflow:hidden}
-#g{position:absolute;inset:0;z-index:0;overflow:hidden}#g canvas{image-rendering:pixelated}
+#g{position:absolute;top:0;left:0;right:0;bottom:0;z-index:0;overflow:hidden}#g canvas{image-rendering:pixelated}
 .panel{position:absolute;z-index:4;background:#0b0f24;border:4px solid #fff;border-radius:0;padding:10px 12px;box-shadow:4px 4px 0 #000,inset 0 0 0 2px #2a3050}
-#top{top:32px;left:12px;right:12px;text-align:center}
+#top{top:calc(64px + env(safe-area-inset-top,0px));left:12px;right:12px;text-align:center}
 #km{font-size:clamp(22px,8vw,36px);color:#ffe14a;text-shadow:3px 3px 0 #ff3b5c}
 #leg{font-size:9px;line-height:1.5;margin-top:8px;min-height:14px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 #leg img,.ic{height:16px;image-rendering:pixelated}
@@ -28,7 +28,7 @@ button.s{background:#3a4478;box-shadow:0 4px 0 #1c2248,0 0 0 2px #000}
 .lb img{width:16px;height:12px;object-fit:cover;image-rendering:pixelated}.lb.h{display:none}
 #veh{position:absolute;left:0;top:0;pointer-events:none;display:none;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
 #veh canvas{display:block;image-rendering:pixelated}
-#ed{position:absolute;inset:12px;z-index:20;display:none;flex-direction:column;gap:10px;background:#0b0f24}
+#ed{position:absolute;top:12px;left:12px;right:12px;bottom:12px;z-index:20;display:none;flex-direction:column;gap:10px;background:#0b0f24}
 #ed .t{font-size:14px;color:#ffe14a;text-shadow:2px 2px 0 #ff3b5c}
 #ed .h{font-size:8px;line-height:1.9;color:#8fe3ff}#ed .g{color:#7a809c}
 #ft{font-size:7px;text-align:center;color:#7a809c;padding-top:2px}
@@ -63,10 +63,13 @@ button.s{background:#3a4478;box-shadow:0 4px 0 #1c2248,0 0 0 2px #000}
 <div id="rtw"><textarea id="rt" spellcheck="false"></textarea><button id="clr" title="Очистить">X</button></div><div id="pick"></div><div id="msg"></div>
 <div class="row"><button id="go">Построить</button><button class="s" id="ex">Пример</button><button class="s" id="edx">Закрыть</button></div>
 <div id="ft">От инди вайб-кодерши @ChibisovaM</div></div></div>
-<script>addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;background:#a00;color:#fff;padding:8px;z-index:99;font:12px monospace';d.textContent='Ошибка: '+e.message;document.body.appendChild(d)})</script>
-<script type="module">
-import * as THREE from 'https://esm.sh/three@0.180.0';
-import Globe from 'https://esm.sh/globe.gl?deps=three@0.180.0';
+<script>window.showErr=function(m){var d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;background:#a00;color:#fff;padding:8px;z-index:99;font:12px monospace';d.textContent=m;document.body.appendChild(d)};addEventListener('error',function(e){showErr('Ошибка: '+e.message)});addEventListener('unhandledrejection',function(e){showErr('Ошибка: '+(e.reason&&e.reason.message||e.reason))})</script>
+<script>
+(async function(){
+let THREE,Globe;
+try{THREE=await import('https://esm.sh/three@0.180.0');Globe=(await import('https://esm.sh/globe.gl?deps=three@0.180.0')).default;}
+catch(e1){try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/+esm');Globe=(await import('https://cdn.jsdelivr.net/npm/globe.gl@2/+esm')).default;}
+catch(e2){showErr('Не удалось загрузить библиотеку карты. Проверь интернет (или VPN) и обнови страницу.');return;}}
 const PIX=0.5,SC=2;
 const C={
 "Ростов-на-Дону":[47.2357,39.7015],"Москва":[55.7558,37.6173],"Голицыно":[55.6167,36.9833],"Обнинск":[55.0969,36.6101],
@@ -208,7 +211,7 @@ const c=document.createElement('canvas');c.width=g[0].length*SC;c.height=g.lengt
 g.forEach((row,j)=>[...row].forEach((ch,i)=>{if(P[ch]){x.fillStyle=P[ch];x.fillRect(i*SC,j*SC,SC,SC);}}));
 return spCache[key]=c;}
 const iconURL=m=>{const c=sprite(m,KIND[m]==='plane'?'up':'right'),k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);return k.toDataURL();};
-const veh=$('veh');try{world.renderer().domElement.after(veh)}catch(e){}function clearVeh(){veh.style.display='none'}
+const veh=$('veh');try{const cv=world.renderer().domElement;cv.parentNode.insertBefore(veh,cv.nextSibling)}catch(e){}function clearVeh(){veh.style.display='none'}
 const V3=(o)=>new THREE.Vector3(o.x,o.y,o.z);
 function basis(l,p){const t0=Math.max(0,p-.01),t1=Math.min(1,p+.01);
 const q=l.f(p),qa=l.f(t0),qb=l.f(t1);
@@ -226,7 +229,7 @@ if(lastLeg!==l){lastLeg=l;svx=ux;svy=uy;curDir=sec(ux,uy);lastCh=now;lastSv=now;
 else{const k=1-Math.exp(-(now-lastSv)/350);lastSv=now;svx+=(ux-svx)*k;svy+=(uy-svy)*k;}
 const an=Math.atan2(svy,svx)*180/Math.PI,best=sec(svx,svy);
 if(best!==curDir&&angD(an,SECT[curDir])>32&&now-lastCh>400){const i=RING.indexOf(curDir),j=RING.indexOf(best);curDir=RING[(i+(((j-i+8)%8)<=4?1:7))%8];lastCh=now;}}
-const key=l.m+curDir;if(key!==curKey){curKey=key;veh.replaceChildren(sprite(l.m,curDir));}
+const key=l.m+curDir;if(key!==curKey){curKey=key;clearKids(veh);veh.appendChild(sprite(l.m,curDir));}
 veh.style.left=s.x+'px';veh.style.top=s.y+'px';veh.style.display='block';}
 return b;}
 let cust=false;const cpos=new THREE.Vector3(),ctgt=new THREE.Vector3(),cup=new THREE.Vector3(0,1,0);
@@ -275,13 +278,15 @@ while(!state.abort&&state.i<L.length)await step(false);
 state.busy=false;if(state.abort)return;finish();}
 function reset(){clearVeh();$('ld').textContent='';resetCam(0);seen.clear();seen.add(R[0]);showCities();world.pointsData([]);state.i=0;state.km=0;state.done=false;done.length=0;world.pathsData([]);$('km').textContent=0;$('bar').firstChild.style.width='0';$('cnt').textContent='0/'+L.length;app.classList.remove('fin');$('end').style.display='none';}
 $('play').onclick=()=>{if(state.busy){state.paused=!state.paused;$('play').textContent=state.paused?'> ДАЛЕЕ':'|| ПАУЗА';}else run()};
-$('spd').onclick=()=>{state.spd=state.spd>=8?1:state.spd*2;$('spd').textContent=state.spd+'×'};
+$('spd').onclick=()=>{state.spd=state.spd>=6?1:state.spd===4?6:state.spd*2;$('spd').textContent=state.spd+'×'};
 $('skip').onclick=async()=>{state.abort=true;state.paused=false;while(state.busy)await sleep(20);state.abort=false;if(state.done)reset();while(state.i<L.length)await step(true);$('cnt').textContent=L.length+'/'+L.length;finish();};
 function upd(){const a=world.pointOfView().altitude;document.querySelectorAll('.lb').forEach(e=>e.classList.toggle('h',!app.classList.contains('fin')&&a>1.1&&e.dataset.major!=='1'))}
 world.controls().addEventListener('change',upd);setInterval(upd,400);
 addEventListener('resize',()=>setTimeout(()=>world.width(app.clientWidth).height(app.clientHeight),50));
 world.pointOfView({lat:50,lng:35,altitude:1.8});
 
+const clearKids=el=>{while(el.firstChild)el.removeChild(el.firstChild);};
+const pict=str=>{for(const ch of str){const cp=ch.codePointAt(0);if(cp>=0x1F000||(cp>=0x2600&&cp<=0x27BF)||(cp>=0x2B00&&cp<=0x2BFF))return ch;}return '';};
 const MODEOF={};[['p','✈🛩🛫🛬'],['r','🚆🚂🚄🚅🚈🚇🚝🚞🚋🚊'],['c','🚗🚙🚕🚘🚓🚐🚌🚎🚑🚒🚚']].forEach(([m,cs])=>[...cs].forEach(ch=>MODEOF[ch]=m));
 const EMO=new RegExp('(['+Object.keys(MODEOF).join('')+'])','u');
 const nk=x=>x.toLowerCase().replace(/ё/g,'е');const CL={};Object.keys(C).forEach(k=>CL[nk(k)]=k);
@@ -293,8 +298,8 @@ const routeText=r=>r.map((x,i)=>i%2?' '+NUM2[x]+' ':x).join('');
 function parseRoute(text){const t=text.replace(/[\uFE0F\u200d]/g,'').replace(/\s+/g,' ');const parts=t.split(EMO),out=[];
 const trim=x=>x.replace(/^[\s,;:→>|\-–—]+|[\s,;:→>|\-–—]+$/g,'');
 if(!t.trim())return{err:'Поле пустое: вставь маршрут.'};
-if(parts.length<3)return{err:/\p{Extended_Pictographic}/u.test(t)?'Не вижу известного эмодзи транспорта. Используй ✈️ 🚆 или 🚗.':'Между городами нет эмодзи транспорта. Пример: Москва ✈️ Париж.'};
-for(let i=0;i<parts.length;i++){if(i%2){out.push(MODEOF[parts[i]]);}else{const c=trim(parts[i]);if(!c)return{err:i?'После эмодзи '+parts[i-1]+' нет города.':'Перед первым эмодзи нет города.'};{const bad=c.match(/\p{Extended_Pictographic}/u);if(bad)return{err:'Незнакомый эмодзи '+bad[0]+' рядом с «'+c.replace(bad[0],'').trim()+'». Используй ✈️ 🚆 или 🚗.'};out.push(canon(c));}}}
+if(parts.length<3)return{err:!!pict(t)?'Не вижу известного эмодзи транспорта. Используй ✈️ 🚆 или 🚗.':'Между городами нет эмодзи транспорта. Пример: Москва ✈️ Париж.'};
+for(let i=0;i<parts.length;i++){if(i%2){out.push(MODEOF[parts[i]]);}else{const c=trim(parts[i]);if(!c)return{err:i?'После эмодзи '+parts[i-1]+' нет города.':'Перед первым эмодзи нет города.'};{const bad=(pict(c)?[pict(c)]:null);if(bad)return{err:'Незнакомый эмодзи '+bad[0]+' рядом с «'+c.replace(bad[0],'').trim()+'». Используй ✈️ 🚆 или 🚗.'};out.push(canon(c));}}}
 for(let i=0;i+2<out.length;i+=2)if(out[i]===out[i+2])return{err:'Два раза подряд один город: '+out[i]+'.'};
 return{R:out};}
 async function fetchCands(n){const cache=JSON.parse(store.get('cand16')||'{}');if(cache[n])return cache[n];
@@ -314,8 +319,8 @@ const say=(t,ok)=>{msg.textContent=t;msg.className=ok?'ok':'';};
 function openEd(){ed.style.display='flex';rt.focus();}
 let pend=null,pendText='';
 const pickBox=$('pick');
-function clearPick(){pend=null;pickBox.replaceChildren();pickBox.style.display='none';}
-function showPick(ask){pend=ask;pendText=rt.value;pickBox.replaceChildren();
+function clearPick(){pend=null;clearKids(pickBox);pickBox.style.display='none';}
+function showPick(ask){pend=ask;pendText=rt.value;clearKids(pickBox);
 for(const n in ask){const row=document.createElement('label'),sp=document.createElement('span'),sel=document.createElement('select');sp.textContent=n;sel.dataset.n=n;
 ask[n].forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=[flagEmo(c.cc),c.name,c.admin,c.country].filter(Boolean).join(' · ');sel.appendChild(o);});
 row.append(sp,sel);pickBox.appendChild(row);}
@@ -348,4 +353,5 @@ const R0=[...R];
 let h0=null;try{const m=location.hash.match(/^#r=(.*)$/);if(m)h0=decodeURIComponent(m[1]);}catch(e){}
 rt.value=h0||store.get('route15')||routeText(R0);
 openEd();
+})();
 </script></body></html>
